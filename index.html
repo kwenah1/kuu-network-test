@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://*.amazonaws.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Kuu network test</title>
+    <meta
+      name="description"
+      content="A two-minute test of how quickly this phone reaches the data centres Kuu might use."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #14213d;
+        --muted: #4a5568;
+        --line: #d5dbe5;
+        --accent: #0b6e4f;
+        --bad: #b42318;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          17px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        color: var(--ink);
+        background: #fff;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 28px 0 8px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 16px 0 6px;
+      }
+      select,
+      button,
+      textarea {
+        font: inherit;
+        width: 100%;
+        min-height: 48px;
+        border-radius: 8px;
+      }
+      select,
+      textarea {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        background: #fff;
+        color: var(--ink);
+      }
+      button {
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        margin-top: 20px;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #9aa5b1;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #f2a900;
+        outline-offset: 2px;
+      }
+      progress {
+        width: 100%;
+        height: 14px;
+        margin-top: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 16px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      tr.best td {
+        font-weight: 700;
+        color: var(--accent);
+      }
+      textarea {
+        min-height: 120px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .share {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        padding: 12px;
+        border: 2px solid var(--accent);
+        border-radius: 8px;
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .error {
+        color: var(--bad);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Kuu network test</h1>
+      <p>
+        This test checks how quickly your phone reaches the data centres that Kuu might use. It
+        takes about two minutes and uses less than 1 MB of data.
+      </p>
+      <p class="muted">
+        It doesn't ask for your name or your exact location, and it sends nothing to Kuu. At the end
+        you copy a short code and send it to the person who asked you to run the test. While it
+        runs, your phone contacts Amazon Web Services and Cloudflare, as any website would.
+      </p>
+
+      <form id="setup">
+        <label for="place">Where are you now?</label>
+        <select id="place" required>
+          <option value="">Choose…</option>
+          <optgroup label="Liberia">
+            <option>Monrovia</option>
+            <option>Bomi</option>
+            <option>Bong</option>
+            <option>Gbarpolu</option>
+            <option>Grand Bassa</option>
+            <option>Grand Cape Mount</option>
+            <option>Grand Gedeh</option>
+            <option>Grand Kru</option>
+            <option>Lofa</option>
+            <option>Margibi</option>
+            <option>Maryland</option>
+            <option>Montserrado (outside Monrovia)</option>
+            <option>Nimba</option>
+            <option>River Cess</option>
+            <option>River Gee</option>
+            <option>Sinoe</option>
+          </optgroup>
+          <optgroup label="United States">
+            <option>US East Coast</option>
+            <option>US West Coast</option>
+            <option>US elsewhere</option>
+          </optgroup>
+          <option>Somewhere else</option>
+        </select>
+
+        <label for="network">How is this phone connected?</label>
+        <select id="network" required>
+          <option value="">Choose…</option>
+          <option>Orange mobile data</option>
+          <option>Lonestar Cell MTN mobile data</option>
+          <option>Other mobile data</option>
+          <option>Wi-Fi</option>
+          <option>Starlink</option>
+          <option>Not sure</option>
+        </select>
+
+        <button id="start" type="submit">Start the test</button>
+      </form>
+
+      <section id="running" hidden>
+        <p id="status" aria-live="polite">Starting…</p>
+        <progress id="bar" max="100" value="0"></progress>
+      </section>
+
+      <section id="done" hidden>
+        <h2>Your results</h2>
+        <p class="muted">
+          Time for a message to reach each data centre and come back. Lower is better.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Data centre</th>
+              <th class="n">Typical</th>
+              <th class="n">First contact</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="speed" class="muted"></p>
+
+        <h2>Send your result</h2>
+        <p>Copy this code and send it by WhatsApp, SMS or e-mail to the person who asked you.</p>
+        <textarea id="code" readonly aria-label="Result code"></textarea>
+        <button id="copy" type="button">Copy the code</button>
+        <a id="whatsapp" class="share" href="#">Share on WhatsApp</a>
+        <p id="copied" class="muted" aria-live="polite"></p>
+        <button id="again" type="button">Run the test again</button>
+      </section>
+
+      <p id="problem" class="error" hidden></p>
+    </main>
+
+    <script>
+      {
+        // Spike S5 (docs/spikes/s5-hosting-latency.md). Each region is timed with AWS's own
+        // public health check for that region; Cloudflare's edge is timed with its trace page.
+        const REGIONS = [
+          ['eu-west-3', 'Paris'],
+          ['eu-west-2', 'London'],
+          ['eu-west-1', 'Ireland'],
+          ['eu-central-1', 'Frankfurt'],
+          ['eu-south-2', 'Spain'],
+          ['af-south-1', 'Cape Town'],
+          ['us-east-1', 'US East (Virginia)'],
+          ['us-west-2', 'US West (Oregon)'],
+        ]
+        const TARGETS = [
+          ...REGIONS.map(([id, name]) => ({
+            id,
+            name,
+            url: `https://dynamodb.${id}.amazonaws.com/ping`,
+          })),
+          {
+            id: 'cf',
+            name: 'Cloudflare (nearest)',
+            url: 'https://speed.cloudflare.com/cdn-cgi/trace',
+          },
+        ]
+        const ROUNDS = 9 // the first contact, then 8 more over the same connection
+        const TIMEOUT_MS = 15000
+        const $ = (id) => document.getElementById(id)
+
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+        async function timed(url) {
+          const ctrl = new AbortController()
+          const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+          const t0 = performance.now()
+          try {
+            const r = await fetch(`${url}?n=${Math.random().toString(36).slice(2)}`, {
+              cache: 'no-store',
+              signal: ctrl.signal,
+            })
+            const text = await r.text()
+            if (!r.ok) return { ms: null, text: '' }
+            return { ms: performance.now() - t0, text }
+          } catch {
+            return { ms: null, text: '' }
+          } finally {
+            clearTimeout(timer)
+          }
+        }
+        function quantile(values, q) {
+          const s = values.filter((v) => v !== null).sort((a, b) => a - b)
+          if (!s.length) return null
+          return s[Math.min(s.length - 1, Math.floor(q * s.length))]
+        }
+        function shuffled(list) {
+          const a = [...list]
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[a[i], a[j]] = [a[j], a[i]]
+          }
+          return a
+        }
+        // Speed of the phone's own link, so slow results can be read in context
+        async function downloadKbps() {
+          const bytes = 200000
+          const t0 = performance.now()
+          try {
+            const r = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}`, {
+              cache: 'no-store',
+            })
+            await r.arrayBuffer()
+            return Math.round((bytes * 8) / (performance.now() - t0))
+          } catch {
+            return null
+          }
+        }
+
+        async function run(place, network) {
+          const samples = Object.fromEntries(TARGETS.map((t) => [t.id, []]))
+          let colo = ''
+          const steps = ROUNDS * TARGETS.length + 1
+          let step = 0
+          const tick = (label) => {
+            step++
+            $('bar').value = Math.round((step / steps) * 100)
+            $('status').textContent = label
+          }
+          // Rounds go through every target in a new order, so a slow moment affects all evenly
+          for (let round = 0; round < ROUNDS; round++) {
+            for (const t of shuffled(TARGETS)) {
+              tick(`Testing ${t.name} (${round + 1} of ${ROUNDS})…`)
+              const { ms, text } = await timed(t.url)
+              samples[t.id].push(ms)
+              if (t.id === 'cf' && !colo) colo = (/^colo=([A-Z]{3})$/m.exec(text) || [])[1] || ''
+              await sleep(150)
+            }
+          }
+          tick('Measuring your connection speed…')
+          const kbps = await downloadKbps()
+          const rows = TARGETS.map((t) => {
+            const [first, ...rest] = samples[t.id]
+            return {
+              id: t.id,
+              name: t.name,
+              first: first === null ? null : Math.round(first),
+              typical: quantile(rest, 0.5),
+              slow: quantile(rest, 0.9),
+              failed: samples[t.id].filter((v) => v === null).length,
+            }
+          })
+          const conn = navigator.connection || {}
+          const android = (/Android (\d+)/.exec(navigator.userAgent) || [])[1] || ''
+          return { place, network, colo, kbps, rows, conn: conn.effectiveType || '', android }
+        }
+
+        const fmt = (v) => (v === null ? '—' : `${Math.round(v)} ms`)
+        function render(res) {
+          const regions = res.rows.filter((r) => r.id !== 'cf')
+          const best = Math.min(...regions.map((r) => r.typical ?? Infinity))
+          const tbody = $('rows')
+          tbody.replaceChildren(
+            ...res.rows.map((r) => {
+              const tr = document.createElement('tr')
+              if (r.typical === best) tr.className = 'best'
+              for (const [text, cls] of [
+                [r.name, ''],
+                [fmt(r.typical), 'n'],
+                [fmt(r.first), 'n'],
+              ]) {
+                const td = document.createElement('td')
+                td.textContent = text
+                if (cls) td.className = cls
+                tr.append(td)
+              }
+              return tr
+            }),
+          )
+          $('speed').textContent =
+            (res.kbps ? `Download speed: about ${res.kbps} kbit/s. ` : '') +
+            (res.colo ? `Nearest Cloudflare site: ${res.colo}.` : '')
+          // One line: KUU-S5|v1|time|place|network|conn|android|colo|kbps|id:first/typical/slow/failed;…
+          const parts = res.rows
+            .map(
+              (r) =>
+                `${r.id}:${[r.first, r.typical, r.slow].map((v) => (v === null ? '' : Math.round(v))).join('/')}/${r.failed}`,
+            )
+            .join(';')
+          const code = [
+            'KUU-S5',
+            'v1',
+            new Date().toISOString().slice(0, 16),
+            res.place,
+            res.network,
+            res.conn,
+            res.android,
+            res.colo,
+            res.kbps ?? '',
+            parts,
+          ]
+            .map((v) => String(v).replaceAll('|', '/'))
+            .join('|')
+          $('code').value = code
+          $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(code)}`
+        }
+
+        $('setup').addEventListener('submit', async (e) => {
+          e.preventDefault()
+          const place = $('place').value
+          const network = $('network').value
+          if (!place || !network) return
+          $('setup').hidden = true
+          $('done').hidden = true
+          $('problem').hidden = true
+          $('running').hidden = false
+          try {
+            const res = await run(place, network)
+            render(res)
+            $('running').hidden = true
+            $('done').hidden = false
+            if (res.rows.every((r) => r.typical === null)) {
+              $('problem').textContent =
+                'No data centre answered. Check that the phone is online, then run the test again.'
+              $('problem').hidden = false
+            }
+          } catch {
+            $('running').hidden = true
+            $('setup').hidden = false
+            $('problem').textContent = 'Something went wrong. Please run the test again.'
+            $('problem').hidden = false
+          }
+        })
+        $('copy').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText($('code').value)
+            $('copied').textContent = 'Copied. Now paste it into your message.'
+          } catch {
+            $('code').select()
+            $('copied').textContent = 'Press and hold the code to copy it.'
+          }
+        })
+        $('again').addEventListener('click', () => {
+          $('done').hidden = true
+          $('setup').hidden = false
+          $('bar').value = 0
+        })
+      }
+    </script>
+  </body>
+</html>
